@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.env
+data/kb/
+data/rules/
+data/feedback/
+data/peer_support/
+data/tmp/
+data/uploads/
