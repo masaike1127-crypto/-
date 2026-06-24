@@ -25,8 +25,8 @@ REPORTS_PATH = DATA_DIR / "reports.json"
 OFFERS_PATH = DATA_DIR / "offers.json"
 AUDIO_DIR = DATA_DIR / "audio"
 
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = int(os.getenv("PEER_SUPPORT_PORT", "7870"))
+DEFAULT_HOST = os.getenv("PEER_SUPPORT_HOST") or os.getenv("HOST") or "0.0.0.0"
+DEFAULT_PORT = int(os.getenv("PORT") or os.getenv("PEER_SUPPORT_PORT", "7870"))
 SESSION_SECONDS = int(os.getenv("PEER_SESSION_SECONDS", "900"))
 AUDIO_MAX_BYTES = int(os.getenv("PEER_AUDIO_MAX_BYTES", str(8 * 1024 * 1024)))
 
@@ -4214,7 +4214,8 @@ class AppHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     server = ThreadingHTTPServer((DEFAULT_HOST, DEFAULT_PORT), AppHandler)
-    print(f"过来人 MVP 已启动：http://{DEFAULT_HOST}:{DEFAULT_PORT}")
+    display_host = "127.0.0.1" if DEFAULT_HOST in {"0.0.0.0", "::"} else DEFAULT_HOST
+    print(f"我想和你聊聊已启动：http://{display_host}:{DEFAULT_PORT}")
     print("按 Ctrl+C 停止服务")
     server.serve_forever()
 

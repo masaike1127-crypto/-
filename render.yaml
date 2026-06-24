@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: i-want-to-chat
+    runtime: python
+    buildCommand: "python --version"
+    startCommand: "python peer_support_mvp.py"
+    envVars:
+      - key: PEER_SUPPORT_HOST
+        value: 0.0.0.0
