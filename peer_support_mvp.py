@@ -4115,34 +4115,38 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         try:
-            if self.path in {"/", "/index.html"}:
+            request_path = urllib.parse.urlparse(self.path).path
+            if request_path in {"/", "/index.html"}:
                 self.respond(HTTPStatus.OK, INDEX_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
-            if self.path.startswith("/media/"):
+            if request_path.startswith("/media/"):
                 self.serve_media()
                 return
-            if self.path == "/api/health":
+            if request_path == "/api/health":
                 self.respond(*json_response(APP.health()))
                 return
-            if self.path == "/api/mentors":
+            if request_path == "/api/mentors":
                 self.respond(*json_response({"mentors": APP.store.mentors()}))
                 return
-            if self.path == "/api/mentors/trusted":
+            if request_path == "/api/mentors/trusted":
                 self.respond(*json_response(APP.trusted_mentors()))
                 return
-            if self.path == "/api/questions/open":
+            if request_path == "/api/questions/open":
                 self.respond(*json_response(APP.open_questions()))
                 return
-            if self.path == "/api/sessions/demo":
+            if request_path == "/api/sessions/demo":
                 self.respond(*json_response(APP.demo_sessions()))
                 return
-            if self.path == "/api/sessions/recent":
+            if request_path == "/api/sessions/recent":
                 self.respond(*json_response(APP.recent_records()))
                 return
-            if self.path.startswith("/api/sessions/state"):
+            if request_path == "/api/sessions/state":
                 query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 session_id = (query.get("session_id") or [""])[0]
                 self.respond(*json_response(APP.get_session_state(session_id)))
+                return
+            if not request_path.startswith("/api/"):
+                self.respond(HTTPStatus.OK, INDEX_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
             self.respond(*json_response({"error": "接口不存在"}, status=404))
         except Exception as exc:
@@ -4150,38 +4154,39 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
+            request_path = urllib.parse.urlparse(self.path).path
             payload = read_request_json(self)
-            if self.path == "/api/questions":
+            if request_path == "/api/questions":
                 self.respond(*json_response(APP.create_question(payload)))
                 return
-            if self.path == "/api/sessions":
+            if request_path == "/api/sessions":
                 self.respond(*json_response(APP.create_session(payload)))
                 return
-            if self.path == "/api/offers":
+            if request_path == "/api/offers":
                 self.respond(*json_response(APP.create_offer(payload)))
                 return
-            if self.path == "/api/offers/accept":
+            if request_path == "/api/offers/accept":
                 self.respond(*json_response(APP.accept_offer(payload)))
                 return
-            if self.path == "/api/offers/book":
+            if request_path == "/api/offers/book":
                 self.respond(*json_response(APP.book_offer_for_me(payload)))
                 return
-            if self.path == "/api/sessions/message":
+            if request_path == "/api/sessions/message":
                 self.respond(*json_response(APP.add_message(payload)))
                 return
-            if self.path == "/api/sessions/audio":
+            if request_path == "/api/sessions/audio":
                 self.respond(*json_response(APP.add_audio_message(payload)))
                 return
-            if self.path == "/api/sessions/call":
+            if request_path == "/api/sessions/call":
                 self.respond(*json_response(APP.update_call_signal(payload)))
                 return
-            if self.path == "/api/sessions/finish":
+            if request_path == "/api/sessions/finish":
                 self.respond(*json_response(APP.finish_session(payload)))
                 return
-            if self.path == "/api/mentors":
+            if request_path == "/api/mentors":
                 self.respond(*json_response(APP.create_mentor(payload)))
                 return
-            if self.path == "/api/reports":
+            if request_path == "/api/reports":
                 self.respond(*json_response(APP.report(payload)))
                 return
             self.respond(*json_response({"error": "接口不存在"}, status=404))
